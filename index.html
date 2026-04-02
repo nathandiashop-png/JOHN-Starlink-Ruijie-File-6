@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOHN [Starlink Ruijie File]</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/browser-image-compression/2.0.2/browser-image-compression.min.js"></script>
+    <style id="themeStyles">
+        /* --- သင်ပေးထားသော မူလ CSS များ (လုံးဝမပြင်ပါ) --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+            flex-direction: column;
+            transition: background 0.5s ease;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 0;
+        }
+        body::before { width: 300px; height: 300px; top: -50px; left: -50px; }
+        body::after { width: 200px; height: 200px; bottom: -50px; right: 100px; }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            backdrop-filter: blur(8.5px);
+            -webkit-backdrop-filter: blur(8.5px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            width: 380px;
+            z-index: 1;
+            transition: transform 0.3s ease;
+            margin-bottom: 50px;
+        }
+
+        .login-container:hover { transform: translateY(-5px); }
+
+        h2 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .input-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="url"],
+        input[type="file"],
+        input[type="color"],
+        textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            box-sizing: border-box;
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        select option { background: #764ba2; }
+
+        textarea { height: 100px; resize: none; }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        input[type="url"]:focus,
+        textarea:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 10px rgba(255,255,255,0.2);
+        }
+
+        ::placeholder { color: rgba(255, 255, 255, 0.5); }
+
+        button.login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 75, 43, 0.3);
+            margin-top: 10px;
+        }
+
+        button.login-btn:hover {
+            background: linear-gradient(45deg, #ff4b2b, #ff416c);
+            box-shadow: 0 6px 20px rgba(255, 75, 43, 0.5);
+            transform: scale(1.02);
+        }
+        
+        button.login-btn:active { transform: scale(0.98); }
+
+        .gallery-container {
+            display: none;
+            grid-template-columns: 1fr; 
+            gap: 25px;
+            width: 100%;
+            max-width: 450px;
+            z-index: 1;
+            margin-top: 10px;
+            padding-bottom: 100px;
+        }
+
+        .photo-card {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .photo-card:hover {
+            transform: scale(1.03);
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-group {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 14px;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* --- ADMIN MANAGER DESIGN UPDATE --- */
+        #adminManager {
+            display: none;
+            width: 100%;
+            max-width: 550px;
+            z-index: 2;
+            padding-bottom: 120px;
+        }
+
+        .admin-tab-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .admin-tab-btn.active {
+            background: white;
+            color: #764ba2;
+        }
+
+        .admin-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .admin-card h4 {
+            margin-top: 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 10px;
+            color: #00f2fe;
+        }
+
+        .admin-card input, .admin-card textarea {
+            margin-bottom: 10px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .admin-field-group {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .save-btn {
+            background: linear-gradient(45deg, #11998e, #38ef7d);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .delete-btn {
+            background: rgba(255, 75, 43, 0.2);
+            color: #ff4b2b;
+            border: 1px solid #ff4b2b;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            font-weight: bold;
+        }
+        .delete-btn:hover {
+            background: #ff4b2b;
+            color: white;
+        }
+
+        /* --- HOW-TO PAGE (SQUARE BUTTONS) --- */
+        #howtoPage { display: none; width: 100%; max-width: 450px; z-index: 1; margin-bottom: 100px; }
+        
+        #howtoList {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* နှစ်ခုပြိုင်လျက် */
+            gap: 15px;
+        }
+
+        .howto-item { 
+            background: rgba(255,255,255,0.15); 
+            border-radius: 15px; 
+            overflow: hidden; 
+            border: 1px solid rgba(255,255,255,0.2); 
+            cursor: pointer;
+            aspect-ratio: 1 / 1; /* စတုရန်းပုံစစ်စစ် */
+            display: flex;
+            flex-direction: column;
+            transition: 0.3s;
+        }
+        .howto-item:hover { transform: scale(1.05); background: rgba(255,255,255,0.25); }
+
+        .howto-item img { 
+            width: 100%; 
+            height: 70%; /* ပုံကို ၇၀ ရာခိုင်နှုန်းယူ */
+            object-fit: cover;
+        }
+        .howto-item .title-box {
+            height: 30%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            color: white;
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+            background: rgba(0,0,0,0.2);
+        }
+        
+        /* Details View */
+        #howtoDetails { display: none; width: 90%; max-width: 450px; background: white; border-radius: 20px; padding: 20px; z-index: 2000; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #333; max-height: 80vh; overflow-y: auto; box-shadow: 0 0 50px rgba(0,0,0,0.5); }
+        .close-details { position: sticky; top: 0; float: right; font-size: 28px; cursor: pointer; color: #ff416c; font-weight: bold; }
+
+        .details-text-content {
+            white-space: pre-wrap; 
+            line-height: 1.8; 
+            color: #444; 
+            font-size: 15px; 
+            background: #f9f9f9; 
+            padding: 15px; 
+            border-radius: 10px;
+            word-break: break-word; 
+            overflow-wrap: break-word;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .brand-header { text-align: center; margin-bottom: 25px; z-index: 10; }
+        .brand-header img { width: 120px; height: 120px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.4); box-shadow: 0 10px 30px rgba(0,0,0,0.3); margin-bottom: 15px; transition: transform 0.5s ease; }
+        .brand-header h1 { color: white; font-size: 24px; margin: 0; text-shadow: 0 2px 10px rgba(0,0,0,0.4); }
+
+        .logout-btn-top { display: none; position: fixed; top: 20px; right: 20px; z-index: 2000; background: rgba(255, 75, 43, 0.8); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 8px 15px; border-radius: 8px; cursor: pointer; backdrop-filter: blur(5px); font-size: 14px; font-weight: bold; align-items: center; gap: 8px; }
+
+        .bottom-navbar { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); justify-content: space-around; padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, 0.2); z-index: 1000; }
+        .nav-item { color: white; text-decoration: none; display: flex; flex-direction: column; align-items: center; font-size: 12px; opacity: 0.8; cursor: pointer; background: none; border: none; }
+        .nav-item i { font-size: 20px; margin-bottom: 4px; }
+        .nav-item:hover { opacity: 1; color: #ff416c; }
+
+        #adminModal { display: none; width: 100%; max-width: 400px; z-index: 1; flex-direction: column; align-items: center; margin-bottom: 100px; }
+        .admin-page-content { background: rgba(255, 255, 255, 0.15); padding: 30px; border-radius: 16px; backdrop-filter: blur(8.5px); border: 1px solid rgba(255, 255, 255, 0.18); width: 100%; text-align: center; }
+        .tg-link { display: flex; align-items: center; justify-content: center; gap: 12px; background: rgba(0, 136, 204, 0.2); color: white; text-decoration: none; padding: 15px; border-radius: 10px; margin-bottom: 12px; transition: 0.3s; border: 1px solid rgba(255,255,255,0.1); }
+        .tg-link:hover { background: rgba(0, 136, 204, 0.4); transform: translateX(5px); }
+
+        .marquee-box {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            color: #00f2fe;
+            padding: 8px 0;
+            margin-bottom: 20px;
+            font-weight: bold;
+            overflow: hidden;
+            white-space: nowrap;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: none;
+            z-index: 1;
+        }
+        .marquee-content {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee 15s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-100%, 0); }
+        }
+
+        .account-viewer {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #ff9a9e;
+            border-left: 3px solid #ff416c;
+        }
+
+        .admin-button-entry {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .icon-preview-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.2);
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .icon-preview-box i {
+            font-size: 20px;
+            color: #00f2fe;
+            width: 30px;
+            text-align: center;
+        }
+
+        .btn-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed rgba(255,255,255,0.2);
+            padding-bottom: 5px;
+        }
+
+        .btn-header span {
+            font-size: 12px;
+            font-weight: bold;
+            color: #f093fb;
+        }
+
+        /* --- New Icon Picker & Theme Styles --- */
+        .icon-select-btn {
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        #iconPickerModal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #2c3e50;
+            padding: 20px;
+            border-radius: 15px;
+            z-index: 3000;
+            width: 80%;
+            max-width: 400px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+        .icon-opt { color: white; font-size: 24px; padding: 10px; text-align: center; cursor: pointer; border-radius: 10px; transition: 0.2s; }
+        .icon-opt:hover { background: rgba(255,255,255,0.1); transform: scale(1.1); }
+
+        @media (max-width: 600px) { .gallery-container, #adminManager, #howtoPage { width: 90%; } .login-container, #adminModal { width: 95%; } }
+    </style>
+</head>
+<body>
+
+    <div id="iconPickerModal">
+        <div class="icon-opt" onclick="pickIcon('fas fa-file-alt')"><i class="fas fa-file-alt"></i></div>
+        <div class="icon-opt" onclick="pickIcon('fas fa-download')"><i class="fas fa-download"></i></div>
+        <div class="icon-opt" onclick="pickIcon('fas fa-link')"><i class="fas fa-link"></i></div>
+        <div class="icon-opt" onclick="pickIcon('fab fa-telegram')"><i class="fab fa-telegram"></i></div>
+        <div class="icon-opt" onclick="pickIcon('fas fa-key')"><i class="fas fa-key"></i></div>
+        <div class="icon-opt" onclick="pickIcon('fas fa-shield-alt')"><i class="fas fa-shield-alt"></i></div>
+        <div class="icon-opt" onclick="pickIcon('fas fa-rocket')"><i class="fas fa-rocket"></i></div>
+        <div class="icon-opt" onclick="pickIcon('fas fa-cloud-download-alt')"><i class="fas fa-cloud-download-alt"></i></div>
+        <div class="icon-opt" onclick="pickIcon('fas fa-globe')"><i class="fas fa-globe"></i></div>
+        <div class="icon-opt" onclick="pickIcon('fas fa-unlock-alt')"><i class="fas fa-unlock-alt"></i></div>
+        <div class="icon-opt" onclick="pickIcon('fas fa-external-link-alt')"><i class="fas fa-external-link-alt"></i></div>
+        <div class="icon-opt" onclick="pickIcon('fas fa-play-circle')"><i class="fas fa-play-circle"></i></div>
+        <div style="grid-column: span 4; text-align: center; color: #ff4b2b; cursor: pointer; margin-top: 10px;" onclick="closeIconPicker()">Close</div>
+    </div>
+
+    <button class="logout-btn-top" id="logoutBtn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> ထွက်ရန်
+    </button>
+
+    <div class="brand-header" id="brandHeader">
+        <img id="mainLogo" src="https://i.postimg.cc/904s3dv0/1774709948736.png" alt="Website Logo">
+        <h1>JOHN [Starlink Ruijie File]</h1>
+    </div>
+
+    <div class="marquee-box" id="marqueeBox">
+        <div class="marquee-content" id="marqueeText">Welcome to JOHN Starlink Ruijie File!</div>
+    </div>
+
+    <div class="login-container" id="loginBox">
+        <h2 id="loginTitle">အကောင့်ဝင်ရန်</h2>
+        <form id="loginForm">
+            <div class="input-group">
+                <label>အသုံးပြုသူအမည် (Username)</label>
+                <input type="text" id="username" placeholder="Username တစ်ခုခုထည့်ပါ" required>
+            </div>
+            <div class="input-group">
+                <label>လျှို့ဝှက်နံပါတ် (Password)</label>
+                <input type="password" id="password" placeholder="Password တစ်ခုခုထည့်ပါ" required>
+            </div>
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+    </div>
+
+    <div class="gallery-container" id="gallery"></div>
+
+    <div id="howtoPage">
+        <h2 style="color:white; text-align:center; margin-bottom: 20px;">အသုံးပြုနည်းများ</h2>
+        <div id="howtoList"></div>
+    </div>
+
+    <div id="howtoDetails">
+        <span class="close-details" onclick="closeHowto()">&times;</span>
+        <div id="detailsContent"></div>
+    </div>
+
+    <div id="adminManager">
+        <h2 style="text-align: center; color: white; margin-bottom: 25px; text-shadow: 0 4px 10px rgba(0,0,0,0.3);">⚙️ Admin Dashboard</h2>
+        
+        <div style="display:flex; gap:8px; margin-bottom:25px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1);">
+            <button id="btnTabItems" onclick="showAdminTab('items')" class="admin-tab-btn active"><i class="fas fa-layer-group"></i> Cards</button>
+            <button id="btnTabHowto" onclick="showAdminTab('howto')" class="admin-tab-btn"><i class="fas fa-book-medical"></i> Guides</button>
+            <button id="btnTabSettings" onclick="showAdminTab('settings')" class="admin-tab-btn"><i class="fas fa-user-cog"></i> Setup</button>
+        </div>
+
+        <div id="itemAdminSection">
+            <button class="add-new-btn" onclick="addNewItem()" style="background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%); color:white; border:none; padding:15px; border-radius:15px; width:100%; font-weight:bold; cursor:pointer; margin-bottom:25px; box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3); transition: 0.3s;">
+                <i class="fas fa-plus-circle"></i> Create New Data Card
+            </button>
+            <div id="editorForms"></div>
+        </div>
+
+        <div id="howtoAdminSection" style="display:none;">
+            <button class="add-new-btn" onclick="addNewHowto()" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color:white; border:none; padding:15px; border-radius:15px; width:100%; font-weight:bold; cursor:pointer; margin-bottom:25px; box-shadow: 0 10px 20px rgba(56, 239, 125, 0.3);">
+                <i class="fas fa-plus-square"></i> Create New Guide
+            </button>
+            <div id="howtoEditorForms"></div>
+        </div>
+
+        <div id="settingsAdminSection" style="display:none;">
+            <div class="admin-card">
+                <h4>🎨 Website Theme Settings</h4>
+                <label>Select Design Style</label>
+                <select id="themeSelector" onchange="saveTheme(this.value)">
+                    <option value="default">Default Purple Gradient</option>
+                    <option value="dark">Dark Luxury Gold</option>
+                    <option value="ocean">Ocean Blue Modern</option>
+                </select>
+                <p style="font-size: 12px; margin-top: 10px; color: #00f2fe;">Theme ကို ရွေးပြီးတာနဲ့ Website တစ်ခုလုံး အလိုအလျောက် ပြောင်းသွားပါမယ်။</p>
+            </div>
+
+            <div class="admin-card">
+                <h4>🖼️ Branding Setup</h4>
+                <label>Website Logo URL</label>
+                <input type="url" id="editLogoUrl" placeholder="Enter Logo Link...">
+                <button class="save-btn" onclick="saveLogo()"><i class="fas fa-sync-alt"></i> Update Branding</button>
+            </div>
+
+            <div class="admin-card">
+                <h4>📢 Announcement (Marquee)</h4>
+                <label>Running Text Content</label>
+                <textarea id="editMarqueeText" placeholder="Write something to display..."></textarea>
+                <button class="save-btn" onclick="saveMarquee()"><i class="fas fa-bullhorn"></i> Push Notification</button>
+            </div>
+
+            <div class="admin-card">
+                <h4>🔐 Admin Credentials</h4>
+                <div class="account-viewer">
+                    <b>Current Login Info</b><br>
+                    User: <span id="currentU" style="color:white">...</span><br>
+                    Pass: <span id="currentP" style="color:white">...</span>
+                </div>
+                <label>New Admin Username</label>
+                <input type="text" id="newAdminUser" placeholder="New Username">
+                <label>New Admin Password</label>
+                <input type="text" id="newAdminPass" placeholder="New Password">
+                <button class="save-btn" onclick="saveAdminAccount()" style="background: linear-gradient(45deg, #ff416c, #ff4b2b);"><i class="fas fa-key"></i> Secure Account</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminModal">
+        <div class="admin-page-content">
+            <h3 style="color:white; margin-bottom: 20px;">Admin များသို့ ဆက်သွယ်ရန်</h3>
+            <a href="https://t.me/starlinkvpnfile" target="_blank" class="tg-link"><i class="fab fa-telegram"></i> <span>Telegram Channel</span></a>
+            <a href="https://t.me/+z_uReDQ5AnBlOWE1" target="_blank" class="tg-link"><i class="fab fa-telegram"></i> <span>Telegram Group</span></a>
+            <a href="https://t.me/MrJOHN2006" target="_blank" class="tg-link"><i class="fab fa-telegram-plane"></i> <span>Admin (@MrJOHN2006)</span></a>
+        </div>
+    </div>
+
+    <nav class="bottom-navbar" id="bottomNav">
+        <button class="nav-item" id="navHome" onclick="goHome()"><i class="fas fa-home"></i><span>ပင်မ</span></button>
+        <button class="nav-item" id="navHowto" onclick="openHowto()"><i class="fas fa-book-open"></i><span>အသုံးပြုနည်း</span></button>
+        <button class="nav-item" id="navContact" onclick="openContact()"><i class="fas fa-headset"></i><span>ဆက်သွယ်ရန်</span></button>
+        <button class="nav-item" id="navAdminTools" onclick="openAdminSettings()" style="display: none;"><i class="fas fa-tools"></i><span>Update Panel</span></button>
+    </nav>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            databaseURL: "https://mgzandiamondsshop-default-rtdb.firebaseio.com/",
+            storageBucket: "mgzandiamondsshop-default-rtdb.appspot.com" 
+        };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        let adminAccount = {
+            u: "JOHNKO Starlink Ruijie Code free file",
+            p: "441323385"
+        };
+
+        // Theme Definitions
+        const themes = {
+            default: {
+                bg: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                card: "rgba(255, 255, 255, 0.12)",
+                text: "white"
+            },
+            dark: {
+                bg: "linear-gradient(135deg, #1a1a1a 0%, #000000 100%)",
+                card: "rgba(255, 215, 0, 0.05)",
+                text: "#ffd700"
+            },
+            ocean: {
+                bg: "linear-gradient(135deg, #00c6ff 0%, #0072ff 100%)",
+                card: "rgba(255, 255, 255, 0.2)",
+                text: "white"
+            }
+        };
+
+        // Initialize Settings
+        database.ref('adminSettings').on('value', (snap) => {
+            const settings = snap.val();
+            if(settings) {
+                if(settings.marquee) {
+                    document.getElementById('marqueeText').innerText = settings.marquee;
+                    document.getElementById('editMarqueeText').value = settings.marquee;
+                }
+                if(settings.account) {
+                    adminAccount = settings.account;
+                    document.getElementById('currentU').innerText = adminAccount.u;
+                    document.getElementById('currentP').innerText = adminAccount.p;
+                }
+                if(settings.logoUrl) {
+                    document.getElementById('mainLogo').src = settings.logoUrl;
+                    document.getElementById('editLogoUrl').value = settings.logoUrl;
+                }
+                if(settings.theme) {
+                    applyTheme(settings.theme);
+                    document.getElementById('themeSelector').value = settings.theme;
+                }
+            }
+        });
+
+        function applyTheme(themeName) {
+            const t = themes[themeName] || themes.default;
+            document.body.style.background = t.bg;
+            // Apply card styles dynamically
+            const cards = document.querySelectorAll('.photo-card, .login-container, .admin-card');
+            cards.forEach(c => {
+                c.style.background = t.card;
+            });
+        }
+
+        function saveTheme(val) {
+            database.ref('adminSettings').update({ theme: val }).then(() => alert("✅ Theme Changed!"));
+        }
+
+        // Icon Picker Global Vars
+        let activeKey = null, activeIdx = null;
+        function openIconPicker(key, index) {
+            activeKey = key;
+            activeIdx = index;
+            document.getElementById('iconPickerModal').style.display = 'grid';
+        }
+        function closeIconPicker() { document.getElementById('iconPickerModal').style.display = 'none'; }
+        function pickIcon(iconClass) {
+            updateBtnProp(activeKey, activeIdx, 'icon', iconClass);
+            closeIconPicker();
+        }
+
+        // Login Logic
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            if (user === adminAccount.u && pass === adminAccount.p) {
+                showView('admin');
+                loadData();
+            } else {
+                showView('user');
+                loadData();
+            }
+        });
+
+        function showView(view) {
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('logoutBtn').style.display = 'flex';
+            document.getElementById('bottomNav').style.display = 'flex';
+            document.getElementById('marqueeBox').style.display = 'block';
+            if(view === 'admin') {
+                document.getElementById('adminManager').style.display = 'block';
+                document.getElementById('navAdminTools').style.display = 'flex';
+                document.getElementById('navHome').style.display = 'none';
+                document.getElementById('navHowto').style.display = 'none';
+                document.getElementById('navContact').style.display = 'none';
+            } else {
+                document.getElementById('gallery').style.display = 'grid';
+            }
+        }
+
+        function logout() { location.reload(); }
+        function goHome() { 
+            document.getElementById('gallery').style.display = 'grid'; 
+            document.getElementById('adminModal').style.display = 'none'; 
+            document.getElementById('adminManager').style.display = 'none'; 
+            document.getElementById('howtoPage').style.display = 'none';
+        }
+        function openHowto() {
+            document.getElementById('gallery').style.display = 'none'; 
+            document.getElementById('adminModal').style.display = 'none'; 
+            document.getElementById('howtoPage').style.display = 'block';
+        }
+        function openContact() { 
+            document.getElementById('gallery').style.display = 'none'; 
+            document.getElementById('adminModal').style.display = 'flex'; 
+            document.getElementById('adminManager').style.display = 'none'; 
+            document.getElementById('howtoPage').style.display = 'none';
+        }
+        function openAdminSettings() { 
+            document.getElementById('gallery').style.display = 'none'; 
+            document.getElementById('adminModal').style.display = 'none'; 
+            document.getElementById('adminManager').style.display = 'block'; 
+            document.getElementById('howtoPage').style.display = 'none';
+        }
+
+        function showAdminTab(tab) {
+            const tabs = ['itemAdminSection', 'howtoAdminSection', 'settingsAdminSection'];
+            const btns = ['btnTabItems', 'btnTabHowto', 'btnTabSettings'];
+            tabs.forEach(t => document.getElementById(t).style.display = 'none');
+            btns.forEach(b => document.getElementById(b).classList.remove('active'));
+            if(tab === 'items') {
+                document.getElementById('itemAdminSection').style.display = 'block';
+                document.getElementById('btnTabItems').classList.add('active');
+            } else if(tab === 'howto') {
+                document.getElementById('howtoAdminSection').style.display = 'block';
+                document.getElementById('btnTabHowto').classList.add('active');
+            } else {
+                document.getElementById('settingsAdminSection').style.display = 'block';
+                document.getElementById('btnTabSettings').classList.add('active');
+            }
+        }
+
+        // Settings Actions
+        function saveLogo() {
+            const url = document.getElementById('editLogoUrl').value;
+            database.ref('adminSettings').update({ logoUrl: url }).then(() => alert("✅ Logo Updated!"));
+        }
+        function saveMarquee() {
+            const txt = document.getElementById('editMarqueeText').value;
+            database.ref('adminSettings').update({ marquee: txt }).then(() => alert("✅ Marquee Updated!"));
+        }
+        function saveAdminAccount() {
+            const nu = document.getElementById('newAdminUser').value.trim();
+            const np = document.getElementById('newAdminPass').value.trim();
+            if(!nu || !np) return alert("❌ Fill both fields!");
+            database.ref('adminSettings/account').update({ u: nu, p: np }).then(() => { alert("✅ Security Updated! Login again."); logout(); });
+        }
+
+        // Load and Manage Data
+        function loadData() {
+            database.ref('websiteData').on('value', (snapshot) => {
+                const data = snapshot.val();
+                const gallery = document.getElementById('gallery');
+                const editorForms = document.getElementById('editorForms');
+                gallery.innerHTML = '';
+                editorForms.innerHTML = '';
+                if (data) {
+                    Object.keys(data).forEach((key) => {
+                        const item = data[key];
+                        
+                        // Render User Gallery
+                        let buttonsHtml = '';
+                        if(item.buttons) {
+                            item.buttons.forEach(btn => {
+                                buttonsHtml += `<a href="${btn.url}" target="_blank" class="action-btn" style="background:${btn.color || '#4facfe'}"><i class="${btn.icon || 'fas fa-link'}"></i> ${btn.name}</a>`;
+                            });
+                        }
+
+                        gallery.innerHTML += `
+                            <div class="photo-card">
+                                <img src="${item.img || 'https://via.placeholder.com/300'}">
+                                <div class="btn-group">${buttonsHtml}</div>
+                            </div>
+                        `;
+
+                        // Render Admin Editor
+                        let btnEditorsHtml = '';
+                        if(item.buttons) {
+                            item.buttons.forEach((btn, index) => {
+                                btnEditorsHtml += `
+                                    <div class="admin-button-entry">
+                                        <div class="btn-header">
+                                            <span>BUTTON #${index + 1} CONFIG</span>
+                                            <i class="fas fa-trash-alt" style="color:#ff4b2b; cursor:pointer;" onclick="removeBtnFromItem('${key}', ${index})"></i>
+                                        </div>
+                                        <label>Label Name</label>
+                                        <input type="text" value="${btn.name}" onchange="updateBtnProp('${key}', ${index}, 'name', this.value)">
+                                        
+                                        <label>Destination URL</label>
+                                        <input type="url" value="${btn.url}" onchange="updateBtnProp('${key}', ${index}, 'url', this.value)">
+                                        
+                                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                                            <label style="margin-bottom:0;">Icon Style</label>
+                                            <button class="icon-select-btn" onclick="openIconPicker('${key}', ${index})">Select Icon</button>
+                                        </div>
+                                        <div class="icon-preview-box">
+                                            <i class="${btn.icon || 'fas fa-link'}"></i>
+                                            <input type="text" style="margin-bottom:0;" value="${btn.icon || 'fas fa-link'}" readonly>
+                                        </div>
+                                        
+                                        <label>Theme Color</label>
+                                        <input type="color" style="height:45px; cursor:pointer;" value="${btn.color || '#4facfe'}" onchange="updateBtnProp('${key}', ${index}, 'color', this.value)">
+                                    </div>
+                                `;
+                            });
+                        }
+
+                        editorForms.innerHTML += `
+                            <div class="admin-card">
+                                <h4>📝 CARD EDITOR (${key})</h4>
+                                <label>Header Image URL</label>
+                                <input type="url" value="${item.img}" onchange="database.ref('websiteData/${key}').update({img: this.value})">
+                                <div>${btnEditorsHtml}</div>
+                                <button class="save-btn" style="background: linear-gradient(45deg, #f093fb, #f5576c); margin-top:20px; border-radius:12px;" onclick="addNewBtnToItem('${key}')"><i class="fas fa-plus-circle"></i> Add New Action Button</button>
+                                <button class="delete-btn" onclick="deleteItem('${key}')" style="margin-top:15px; border-radius:12px;"><i class="fas fa-trash"></i> Permanently Delete Card</button>
+                            </div>
+                        `;
+                    });
+                }
+            });
+
+            // Howto Data
+            database.ref('howtoData').on('value', (snapshot) => {
+                const data = snapshot.val();
+                const howtoList = document.getElementById('howtoList');
+                const howtoEditorForms = document.getElementById('howtoEditorForms');
+                howtoList.innerHTML = '';
+                howtoEditorForms.innerHTML = '';
+                if (data) {
+                    Object.keys(data).forEach((key) => {
+                        const item = data[key];
+                        howtoList.innerHTML += `<div class="howto-item" onclick="viewHowto('${key}')"><img src="${item.img}"><div class="title-box">${item.title}</div></div>`;
+                        howtoEditorForms.innerHTML += `<div class="admin-card"><h4>📖 Guide Info</h4><label>Title</label><input type="text" id="ht_title${key}" value="${item.title}"><label>Image URL</label><input type="url" id="ht_img${key}" value="${item.img}"><label>Description</label><textarea id="ht_desc${key}">${item.description}</textarea><button class="save-btn" onclick="saveHowto('${key}')">Update Guide</button><button class="delete-btn" onclick="deleteHowto('${key}')">Delete Guide</button></div>`;
+                    });
+                }
+            });
+        }
+
+        // Card Management
+        function addNewItem() {
+            const id = Date.now();
+            database.ref('websiteData/card' + id).set({
+                img: "https://via.placeholder.com/300",
+                buttons: [{name: "New Button", url: "#", icon: "fas fa-link", color: "#4facfe"}]
+            });
+        }
+
+        function deleteItem(key) { if(confirm("Are you sure you want to delete this full card?")) database.ref('websiteData/' + key).remove(); }
+
+        // Dynamic Button Management
+        function addNewBtnToItem(key) {
+            database.ref('websiteData/' + key + '/buttons').once('value', (snap) => {
+                let currentBtns = snap.val() || [];
+                currentBtns.push({name: "Action Button", url: "#", icon: "fas fa-link", color: "#4facfe"});
+                database.ref('websiteData/' + key).update({buttons: currentBtns});
+            });
+        }
+
+        function removeBtnFromItem(key, index) {
+            if(confirm("Remove this button?")) {
+                database.ref('websiteData/' + key + '/buttons').once('value', (snap) => {
+                    let currentBtns = snap.val() || [];
+                    currentBtns.splice(index, 1);
+                    database.ref('websiteData/' + key).update({buttons: currentBtns});
+                });
+            }
+        }
+
+        function updateBtnProp(key, index, prop, value) {
+            database.ref('websiteData/' + key + '/buttons/' + index).update({ [prop]: value });
+        }
+
+        // Howto Functions
+        function addNewHowto() {
+            const id = Date.now();
+            database.ref('howtoData/ht' + id).set({ title: "Guide Title", img: "https://via.placeholder.com/300", description: "Step by step instructions..." });
+        }
+        function saveHowto(key) {
+            database.ref('howtoData/' + key).update({ 
+                title: document.getElementById(`ht_title${key}`).value, 
+                img: document.getElementById(`ht_img${key}`).value, 
+                description: document.getElementById(`ht_desc${key}`).value 
+            }).then(() => alert("✅ Guide Updated!"));
+        }
+        function deleteHowto(key) { if(confirm("Delete this guide?")) database.ref('howtoData/' + key).remove(); }
+        function viewHowto(key) {
+            database.ref('howtoData/' + key).once('value', (snapshot) => {
+                const item = snapshot.val();
+                document.getElementById('detailsContent').innerHTML = `<h2 style="color:#764ba2;">${item.title}</h2><img src="${item.img}" style="width:100%; border-radius:12px;"><div class="details-text-content">${item.description}</div>`;
+                document.getElementById('howtoDetails').style.display = 'block';
+            });
+        }
+        function closeHowto() { document.getElementById('howtoDetails').style.display = 'none'; }
+    </script>
+</body>
+</html>
